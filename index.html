@@ -80,21 +80,26 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .logo-badge {
-      width: 56px;
-      height: 56px;
-      border-radius: 15px;
-      background: #ffffff;
-      border: 1px solid rgba(186, 230, 253, 0.45);
+      width: 58px;
+      height: 58px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
-      padding: 5px;
+    }
+
+    .logo-badge svg {
+      width: 56px;
+      height: 56px;
+      filter: drop-shadow(0 2px 10px rgba(56, 189, 248, 0.28));
     }
 
     .brand-title-row {
@@ -629,14 +634,14 @@
       <div class="header-top">
         <div class="brand">
           <div class="logo-badge" aria-hidden="true">
-            <svg width="44" height="44" viewBox="0 0 120 120" fill="none">
-              <path d="M26 24L44 33V88L26 97V24Z" fill="#0f294a" stroke="#0f294a" stroke-width="2" stroke-linejoin="round"/>
-              <path d="M94 24L76 33V88L94 97V24Z" fill="#0d9488" stroke="#0d9488" stroke-width="2" stroke-linejoin="round"/>
-              <path d="M44 33H76V88H44V33Z" stroke="#0284c7" stroke-width="5" stroke-linejoin="round"/>
-              <path d="M56 76L84 26" stroke="#0f294a" stroke-width="5.5" stroke-linecap="round"/>
-              <circle cx="86" cy="23" r="6.5" fill="#10b981"/>
-              <path d="M14 70C28 70 35 58 49 58C60 58 66 67 78 67C90 67 97 59 106 59" stroke="#0d9488" stroke-width="6.5" stroke-linecap="round"/>
-              <path d="M18 83C32 83 41 74 56 74C71 74 82 86 99 81" stroke="#0284c7" stroke-width="6.5" stroke-linecap="round"/>
+            <svg width="56" height="56" viewBox="0 0 120 120" fill="none">
+              <path d="M26 24L44 33V88L26 97V24Z" fill="#e0f2fe" fill-opacity="0.22" stroke="#bae6fd" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M94 24L76 33V88L94 97V24Z" fill="#2dd4bf" fill-opacity="0.24" stroke="#5eead4" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M44 33H76V88H44V33Z" fill="#0ea5e9" fill-opacity="0.14" stroke="#7dd3fc" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M56 76L84 26" stroke="#f8fafc" stroke-width="5.5" stroke-linecap="round"/>
+              <circle cx="86" cy="23" r="7" fill="#34d399" stroke="#0f172a" stroke-width="2"/>
+              <path d="M12 70C26 70 34 57 49 57C61 57 67 67 79 67C91 67 98 58 108 58" stroke="#2dd4bf" stroke-width="6.5" stroke-linecap="round"/>
+              <path d="M16 84C31 84 40 74 56 74C72 74 82 86 101 81" stroke="#38bdf8" stroke-width="6.5" stroke-linecap="round"/>
             </svg>
           </div>
           <div>
