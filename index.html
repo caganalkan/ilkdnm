@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroRisk — Türkiye Akıllı Havalandırma Karar Destek Sistemi | TÜBİTAK 2204-A</title>
+  <style>
+    :root {
+      --navy-950: #0b1220; --navy-900: #0f172a; --navy-800: #1e293b; --navy-700: #334155;
+      --ocean-600: #0284c7; --ocean-700: #0369a1; --ocean-100: #e0f2fe; --ocean-50: #f0f9ff;
+      --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; --border-strong: #cbd5e1;
+      --text: #0f172a; --text-muted: #64748b;
+      --ok: #10b981; --ok-bg: #ecfdf5; --ok-border: #a7f3d0; --ok-text: #065f46;
+      --warn: #f59e0b; --warn-bg: #fffbeb; --warn-border: #fde68a; --warn-text: #92400e;
+      --danger: #ef4444; --danger-bg: #fef2f2; --danger-border: #fecaca; --danger-text: #991b1b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 28px -6px rgba(15, 23, 42, 0.12), 0 4px 8px -4px rgba(15, 23, 42, 0.06);
+      --radius-lg: 18px; --radius-md: 12px; --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; padding-bottom: 40px; }
+
+    .header-wrapper { background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 60%, #0c4a6e 100%); color: #ffffff; box-shadow: var(--shadow-lg); position: relative; z-index: 20; }
+    .header-inner { max-width: 1080px; margin: 0 auto; padding: 18px 20px; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge { width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .logo-badge svg { width: 56px; height: 56px; filter: drop-shadow(0 2px 10px rgba(56, 189, 248, 0.28)); }
+    .brand-title-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; color: #ffffff; }
+    .brand h1 span { color: #38bdf8; }
+    .brand-subtitle { font-size: 13px; font-weight: 600; color: #e2e8f0; margin-top: 2px; }
+    .brand-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 5px; font-size: 12px; color: #bae6fd; }
+    .meta-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(186, 230, 253, 0.25); padding: 2px 9px; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; color: #ffffff; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .region-select { background-color: rgba(255, 255, 255, 0.12); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 600; outline: none; cursor: pointer; }
+    .region-select option { color: var(--navy-900); background: #ffffff; }
+    .btn-header { display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 10px; padding: 9px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    .btn-header-primary { background-color: var(--ocean-600); color: #ffffff; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35); }
+    .btn-header-primary:hover { background-color: var(--ocean-700); transform: translateY(-1px); }
+    .btn-header-glass { background-color: rgba(255, 255, 255, 0.12); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.24); }
+    .btn-header-glass:hover { background-color: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+    .btn-header:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 18px 20px 0 20px; }
+
+    .status-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; background-color: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm); font-size: 12.5px; color: #334155; flex-wrap: wrap; }
+    .status-left { display: flex; align-items: center; gap: 9px; flex: 1 1 360px; }
+    .status-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; background-color: var(--warn); flex-shrink: 0; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2); }
+    .status-dot.online { background-color: var(--ok); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+    .status-dot.error { background-color: var(--danger); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2); }
+    .auto-refresh-select { border: 1px solid var(--border-strong); background: #f8fafc; color: var(--navy-900); border-radius: 8px; padding: 4px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .coord-tag { font-size: 11.5px; font-weight: 600; color: var(--text-muted); background: #f1f5f9; padding: 3px 9px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+
+    .token-bar { display: none; align-items: center; gap: 8px; flex-wrap: wrap; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 9px 14px; margin-bottom: 14px; font-size: 12px; color: #0c4a6e; }
+    .token-bar.open { display: flex; }
+    .token-input { flex: 1 1 220px; padding: 6px 10px; border: 1px solid #7dd3fc; border-radius: 8px; font-size: 12px; background: #ffffff; }
+    .btn-mini { border: 1px solid var(--border-strong); background: #ffffff; color: var(--navy-900); border-radius: 8px; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .btn-mini:hover { background: #f1f5f9; }
+
+    .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #e2e8f0; padding: 5px; border-radius: 14px; margin-bottom: 20px; }
+    .tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: none; background: transparent; color: #475569; font-size: 13px; font-weight: 600; padding: 11px 10px; border-radius: 10px; cursor: pointer; transition: all 0.22s ease; }
+    .tab-btn:hover { color: var(--navy-900); background: rgba(255, 255, 255, 0.5); }
+    .tab-btn.active { background: #ffffff; color: var(--ocean-700); box-shadow: var(--shadow-sm); }
+    @media (max-width: 720px) { .nav-tabs { grid-template-columns: repeat(2, 1fr); } .tab-btn { font-size: 12px; padding: 9px 8px; } }
+
+    .tab-panel { display: none; animation: fadeSlideIn 0.28s ease-out; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; margin-bottom: 18px; }
+    .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 880px) { .grid-2, .grid-equal { grid-template-columns: 1fr; } }
+
+    .card { background-color: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-md); margin-bottom: 18px; }
+    .grid-2 .card, .grid-equal .card { margin-bottom: 0; height: 100%; }
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card-title { font-size: 15.5px; font-weight: 700; color: var(--navy-900); letter-spacing: -0.01em; }
+    .card-subtitle { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .segmented { display: inline-flex; background-color: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+    .seg-btn { border: none; background: transparent; color: #475569; font-size: 11.5px; font-weight: 600; padding: 6px 10px; border-radius: 7px; cursor: pointer; }
+    .seg-btn.active { background: var(--navy-900); color: #ffffff; box-shadow: var(--shadow-sm); }
+
+    .profile-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .profile-btn { border: 1px solid var(--border-strong); background: #f8fafc; color: #334155; border-radius: 12px; padding: 10px 8px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 700; }
+    .profile-btn span { display: block; font-size: 11px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
+    .profile-btn.active { background: var(--ocean-50); border-color: var(--ocean-600); color: var(--ocean-700); box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.12); }
+
+    .gauge-area { display: flex; flex-direction: column; align-items: center; margin: 4px 0 12px 0; }
+    .gauge-svg-wrap { position: relative; width: 240px; height: 136px; }
+    .gauge-readout { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; }
+    .gauge-number { font-size: 46px; font-weight: 800; line-height: 1; color: var(--navy-900); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .gauge-caption { font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-top: 3px; }
+
+    .badge-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+    .badge-info { background: var(--ocean-50); color: var(--ocean-700); border-color: #bae6fd; }
+
+    .formula-strip { background: var(--ocean-50); border: 1px solid #bae6fd; border-radius: 12px; padding: 10px 12px; text-align: center; font-size: 12px; font-weight: 600; color: #0c4a6e; margin-bottom: 14px; }
+    .advice-banner { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border); background: #f8fafc; border-left: 4px solid var(--ocean-600); margin-bottom: 14px; }
+    .advice-banner-title { font-size: 13.5px; font-weight: 700; color: var(--navy-900); }
+    .advice-banner-desc { font-size: 12.2px; color: #475569; margin-top: 2px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .pollutant-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .pollutant-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 11px 9px; text-align: center; }
+    .kpi-card.poll { background: #f0f9ff; border-color: #e0f2fe; }
+    .kpi-label { font-size: 10.8px; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
+    .kpi-value { font-size: 15px; font-weight: 800; color: var(--navy-900); font-variant-numeric: tabular-nums; }
+    .method-note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fffbeb; border: 1px solid #fde68a; font-size: 11.5px; color: #92400e; }
+
+    .schedule-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .schedule-controls { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+    .time-select { padding: 5px 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: #ffffff; color: var(--navy-900); font-size: 12.5px; font-weight: 700; }
+
+    .timer-panel { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--border-strong); border-radius: 14px; padding: 16px; text-align: center; }
+    .timer-panel.alert-active { background: #fef2f2; border-color: #f87171; animation: pulseBorder 1.2s infinite alternate; }
+    @keyframes pulseBorder { from { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.25); } to { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.12); } }
+    .timer-digits { font-size: 38px; font-weight: 800; letter-spacing: 0.04em; color: var(--navy-900); font-variant-numeric: tabular-nums; margin: 6px 0 12px 0; }
+    .timer-btn-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .btn-action { border: none; border-radius: 10px; padding: 9px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.18s; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-action:hover { transform: translateY(-1px); }
+    .btn-start { background: var(--ocean-600); color: #ffffff; }
+    .btn-pause { background: var(--warn); color: #ffffff; }
+    .btn-reset { background: #e2e8f0; color: var(--navy-900); }
+    .btn-test { background: #f1f5f9; color: var(--navy-800); border: 1px solid var(--border-strong); padding: 6px 11px; font-size: 11.5px; }
+    .sound-controls { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: #334155; }
+    .switch-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+    .timer-finished-banner { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #fee2e2; border: 1px solid #f87171; color: #991b1b; font-weight: 700; font-size: 13px; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .timer-finished-banner.show { display: flex; }
+    .btn-dismiss { background: #991b1b; color: #ffffff; border: none; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .chart-bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; align-items: end; height: 165px; padding: 18px 8px 4px 8px; border-bottom: 2px solid var(--border); }
+    .chart-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+    .chart-val { font-size: 11.5px; font-weight: 700; color: var(--navy-800); margin-bottom: 5px; font-variant-numeric: tabular-nums; }
+    .chart-bar { width: 100%; max-width: 48px; border-radius: 8px 8px 0 0; transition: height 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .chart-labels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; padding: 8px 8px 0 8px; text-align: center; font-size: 12px; font-weight: 600; color: #475569; font-variant-numeric: tabular-nums; }
+
+    .slider-group { margin-bottom: 14px; }
+    .slider-group:last-child { margin-bottom: 0; }
+    .slider-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; }
+    .slider-top label { font-weight: 600; color: #334155; }
+    .slider-top span { font-weight: 700; color: var(--navy-900); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; height: 6px; accent-color: var(--ocean-600); cursor: pointer; }
+
+    .terrain-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .terrain-btn { padding: 11px 8px; border-radius: 12px; border: 1px solid var(--border-strong); background: #f8fafc; color: #334155; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .terrain-btn.active { background: var(--navy-900); color: #ffffff; border-color: var(--navy-900); }
+    .svg-frame { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #f8fafc; margin-bottom: 14px; }
+    .topo-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .radar-center { display: flex; justify-content: center; padding: 6px 0; }
+    .radar-legend { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: #475569; margin-top: 8px; }
+    .radar-legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .source-list { display: flex; flex-direction: column; gap: 10px; max-height: 450px; overflow-y: auto; padding-right: 4px; }
+    .source-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: #ffffff; }
+    .source-row.aligned { border-color: #fca5a5; background: #fef2f2; }
+    .source-row.buffer { border-color: #fde68a; background: #fffbeb; }
+    .source-title { font-size: 13.5px; font-weight: 700; color: var(--navy-900); }
+    .source-sub { font-size: 11.6px; color: var(--text-muted); margin-top: 2px; }
+
+    .comp-legend { display: flex; justify-content: center; gap: 18px; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 12px; }
+    .comp-chart { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: end; height: 175px; padding: 16px 8px 4px 8px; border-bottom: 2px solid var(--border); }
+    .comp-pair { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 100%; }
+    .comp-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; width: 24px; }
+    .comp-num { font-size: 10.5px; font-weight: 700; color: var(--navy-800); margin-bottom: 3px; }
+    .comp-fill { width: 100%; border-radius: 6px 6px 0 0; }
+    .comp-labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 8px 8px 0 8px; text-align: center; font-size: 12px; font-weight: 700; color: #334155; }
+
+    .fuel-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .fuel-btn { padding: 13px; border-radius: 12px; border: 1px solid var(--border-strong); background: #f8fafc; color: #334155; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .fuel-btn.active { background: var(--ocean-600); color: #ffffff; border-color: var(--ocean-600); box-shadow: 0 3px 8px rgba(2, 132, 199, 0.28); }
+    .savings-results { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 16px; }
+    .savings-card { border-radius: 14px; padding: 18px 14px; text-align: center; }
+    .savings-money { background: var(--ok-bg); border: 1px solid var(--ok-border); }
+    .savings-co2 { background: var(--ocean-50); border: 1px solid #bae6fd; }
+    .savings-val { font-size: 30px; font-weight: 800; color: var(--navy-900); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 480px; background: #ffffff; border-radius: 18px; border: 1px solid var(--border); box-shadow: var(--shadow-lg); padding: 22px; animation: fadeSlideIn 0.2s ease-out; }
+    .modal-title { font-size: 17px; font-weight: 800; color: var(--navy-900); }
+    .modal-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; margin-bottom: 14px; }
+    .checklist-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .check-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: #f8fafc; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--navy-900); }
+    .check-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--ocean-600); cursor: pointer; }
+    .check-desc { display: block; font-size: 11px; font-weight: 500; color: var(--text-muted); }
+    .modal-quick-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 12px; }
+    .link-btn { border: none; background: transparent; color: var(--ocean-700); font-weight: 700; cursor: pointer; text-decoration: underline; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    .site-footer { max-width: 1080px; margin: 24px auto 0 auto; padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--text-muted); }
+
+    .print-report { display: none; }
+    .pr-section.excluded { display: none !important; }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      body { background: #ffffff !important; padding: 0 !important; }
+      .header-wrapper, .container, .site-footer, .modal-backdrop { display: none !important; }
+      .print-report { display: block !important; background: #ffffff; color: #0f172a; font-size: 10pt; }
+      .pr-header { border-bottom: 2px solid #0f172a; padding-bottom: 9px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; }
+      .pr-brand { display: flex; align-items: center; gap: 12px; }
+      .pr-header h1 { font-size: 16.5pt; margin: 0; }
+      .pr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 11px; }
+      .pr-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 9px 12px; }
+      .pr-label { font-size: 8.2pt; text-transform: uppercase; font-weight: 700; color: #475569; margin-bottom: 4px; }
+      .pr-title { font-size: 10.8pt; font-weight: 700; border-left: 3px solid #0284c7; padding-left: 8px; margin: 12px 0 7px 0; }
+      .pr-radar-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; display: flex; align-items: center; gap: 16px; page-break-inside: avoid; margin-bottom: 12px; }
+      .pr-table { width: 100%; border-collapse: collapse; font-size: 8.8pt; margin-bottom: 11px; }
+      .pr-table th, .pr-table td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; }
+      .pr-table th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .pr-foot { margin-top: 16px; padding-top: 8px; border-top: 1px solid #cbd5e1; font-size: 8.2pt; color: #64748b; display: flex; justify-content: space-between; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header-wrapper">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="logo-badge" aria-hidden="true">
+            <svg width="56" height="56" viewBox="0 0 120 120" fill="none">
+              <path d="M26 24L44 33V88L26 97V24Z" fill="#e0f2fe" fill-opacity="0.22" stroke="#bae6fd" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M94 24L76 33V88L94 97V24Z" fill="#2dd4bf" fill-opacity="0.24" stroke="#5eead4" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M44 33H76V88H44V33Z" fill="#0ea5e9" fill-opacity="0.14" stroke="#7dd3fc" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M56 76L84 26" stroke="#f8fafc" stroke-width="5.5" stroke-linecap="round"/>
+              <circle cx="86" cy="23" r="7" fill="#34d399" stroke="#0f172a" stroke-width="2"/>
+              <path d="M12 70C26 70 34 57 49 57C61 57 67 67 79 67C91 67 98 58 108 58" stroke="#2dd4bf" stroke-width="6.5" stroke-linecap="round"/>
+              <path d="M16 84C31 84 40 74 56 74C72 74 82 86 101 81" stroke="#38bdf8" stroke-width="6.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title-row">
+              <h1>Aero<span>Risk</span></h1>
+              <span class="meta-pill">TÜBİTAK 2204-A</span>
+            </div>
+            <div class="brand-subtitle">Türkiye Akıllı Havalandırma Karar Destek Sistemi</div>
+            <div class="brand-meta">
+              <span class="meta-pill">Canlı Saat: <strong id="liveClock">--:--:--</strong></span>
+              <span>Open-Meteo CAMS + Hibrit İstasyon Doğrulama</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <select id="regionSelect" class="region-select" aria-label="Bölge seçin">
+            <option value="catalagzi">Zonguldak (Çatalağzı)</option>
+            <option value="istanbul">İstanbul (Marmara)</option>
+            <option value="kocaeli">Kocaeli (Dilovası)</option>
+            <option value="izmir">İzmir (Aliağa)</option>
+            <option value="ankara">Ankara (İç Anadolu)</option>
+            <option value="iskenderun">Hatay (İskenderun)</option>
+            <option value="elazig">Kahramanmaraş (Afşin–Elbistan)</option>
+            <option value="mugla">Muğla (Yatağan)</option>
+            <option value="bursa">Bursa (Ova)</option>
+            <option value="adana">Adana (Çukurova)</option>
+          </select>
+          <button id="btnGps" type="button" class="btn-header btn-header-primary">Canlı Konumumu Kullan (GPS)</button>
+          <button id="btnFetchApi" type="button" class="btn-header btn-header-glass">Canlı Veri (Open-Meteo)</button>
+          <button id="btnPrint" type="button" class="btn-header btn-header-glass">Rapor Yazdır (A4)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="status-banner">
+      <div class="status-left">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusText">Başlangıç simülasyon verisi yüklü. Gerçek zamanlı CAMS/Open-Meteo kirletici verileri için "Canlı Veri (Open-Meteo)" veya "GPS" butonuna tıklayın.</span>
+      </div>
+      <div class="status-right">
+        <button id="btnToggleToken" type="button" class="btn-mini">+ İstasyon Token (Opsiyonel)</button>
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#334155;">
+          Oto Yenile:
+          <select id="autoRefreshSelect" class="auto-refresh-select" aria-label="Otomatik yenileme aralığı">
+            <option value="0">Kapalı</option>
+            <option value="5">5 dk</option>
+            <option value="15" selected>15 dk</option>
+            <option value="30">30 dk</option>
+            <option value="60">60 dk</option>
+          </select>
+        </label>
+        <span id="autoRefreshCountdown" class="coord-tag">Sonraki: 15:00</span>
+        <span id="coordTag" class="coord-tag">41.5180°K, 31.8920°D</span>
+      </div>
+    </div>
+
+    <div id="tokenBar" class="token-bar">
+      <span><strong>WAQI / AQICN İstasyon Katmanı:</strong></span>
+      <input id="waqiTokenInput" type="text" class="token-input" placeholder="AQICN API Token yapıştırın (boş bırakılabilir)" />
+      <button id="btnSaveToken" type="button" class="btn-mini">Kaydet &amp; Sorgula</button>
+      <button id="btnClearToken" type="button" class="btn-mini">Temizle</button>
+      <span id="waqiStatusBadge" class="badge badge-info">Kapalı</span>
+      <span id="waqiStationStatus" style="font-weight:600;">Kapalı (Open-Meteo aktif)</span>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="panel">Ana Panel</button>
+      <button type="button" class="tab-btn" data-tab="arazi">Arazi &amp; Radar</button>
+      <button type="button" class="tab-btn" data-tab="kaynaklar">Kaynaklar &amp; Karşılaştırma</button>
+      <button type="button" class="tab-btn" data-tab="tasarruf">Tasarruf</button>
+    </nav>
+
+    <section id="view-panel" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Anlık Hava Kalitesi Risk Skoru</div>
+              <div class="card-subtitle">CAMS kirleticileri, topografya, rüzgâr koridoru ve opsiyonel WAQI düzeltmesi</div>
+            </div>
+            <div class="segmented" role="group" aria-label="Arazi etkisi modu">
+              <button id="toggleOn" type="button" class="seg-btn active">Arazi Dahil</button>
+              <button id="toggleOff" type="button" class="seg-btn">Arazi Hariç</button>
+            </div>
+          </div>
+
+          <div class="profile-row">
+            <button type="button" class="profile-btn active" data-profile="standart">Standart<span>1.00× Çarpan</span></button>
+            <button type="button" class="profile-btn" data-profile="cocuk">Çocuk / Yaşlı<span>1.15× Çarpan</span></button>
+            <button type="button" class="profile-btn" data-profile="astim">Astım / Solunum<span>1.30× Çarpan</span></button>
+          </div>
+
+          <div class="gauge-area">
+            <div class="gauge-svg-wrap">
+              <svg viewBox="0 0 200 114" width="240" height="136" role="img" aria-label="Risk puanı yarım daire göstergesi">
+                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#e2e8f0" stroke-width="18" stroke-linecap="round" />
+                <path id="gaugeArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#f59e0b" stroke-width="18" stroke-linecap="round"
+                      stroke-dasharray="251.2" stroke-dashoffset="125" style="transition: stroke-dashoffset 0.45s ease, stroke 0.3s ease;" />
+              </svg>
+              <div class="gauge-readout">
+                <div id="riskScoreVal" class="gauge-number">52</div>
+                <div class="gauge-caption">0 – 100 Risk Puanı</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="badge-row">
+            <span id="riskBadge" class="badge badge-warn">Orta Risk</span>
+            <span id="minsBadge" class="badge badge-info">Öneri: 15 dk</span>
+            <span id="locationBadge" class="badge badge-ok">Zonguldak (Çatalağzı)</span>
+          </div>
+
+          <div id="breakdownText" class="formula-strip">Temel Skor (Arazi Hariç): 38 + Topografya: +8 × Hassasiyet: 1.00 = Toplam: 46</div>
+
+          <div class="advice-banner">
+            <div style="flex-shrink:0;">
+              <svg width="26" height="26" fill="none" stroke="#0284c7" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="4" y="4" width="16" height="16" rx="2" /><path d="M12 4v16M4 12h16" />
+              </svg>
+            </div>
+            <div>
+              <div class="advice-banner-title">Pencere Açma Önerisi: <span id="adviceMinutes">15 dakika</span></div>
+              <div id="adviceDetail" class="advice-banner-desc">Kısa süreli ve karşılıklı (çapraz) havalandırma uygundur.</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Sıcaklık</div><div id="kpiTemp" class="kpi-value">12 °C</div></div>
+            <div class="kpi-card"><div class="kpi-label">PM2.5</div><div id="kpiPm25" class="kpi-value">26 µg/m³</div></div>
+            <div class="kpi-card"><div class="kpi-label">Rüzgâr Hızı</div><div id="kpiWindSpeed" class="kpi-value">12 km/sa</div></div>
+            <div class="kpi-card"><div class="kpi-label">Rüzgâr Yönü</div><div id="kpiWindDir" class="kpi-value">45° (KD)</div></div>
+          </div>
+
+          <div class="pollutant-grid">
+            <div class="kpi-card poll"><div class="kpi-label">PM10</div><div id="kpiPm10" class="kpi-value">--</div></div>
+            <div class="kpi-card poll"><div class="kpi-label">SO₂</div><div id="kpiSo2" class="kpi-value">--</div></div>
+            <div class="kpi-card poll"><div class="kpi-label">NO₂</div><div id="kpiNo2" class="kpi-value">--</div></div>
+            <div class="kpi-card poll"><div class="kpi-label">O₃</div><div id="kpiO3" class="kpi-value">--</div></div>
+            <div class="kpi-card poll"><div class="kpi-label">EU AQI</div><div id="kpiEuAqi" class="kpi-value">--</div></div>
+          </div>
+
+          <div id="waqiBadgeBox" class="advice-banner" style="display:none;border-left-color:#10b981;background:#ecfdf5;margin-top:12px;">
+            <div>
+              <div class="advice-banner-title">WAQI / AQICN Yer İstasyonu Doğrulaması: <span id="waqiAqiVal">--</span> AQI</div>
+              <div id="waqiMetaVal" class="advice-banner-desc">En yakın istasyon bekleniyor...</div>
+            </div>
+          </div>
+
+          <div class="method-note">
+            <strong>Bilimsel Not (TÜBİTAK 2204-A):</strong> Ana tahmin <em>Open-Meteo CAMS</em> modelinden gelir; isteğe bağlı WAQI token girildiğinde istasyonun <code>PM2.5</code>/<code>AQI</code> değeri modelle kıyaslanır ve daha yüksek yerel kirlilikte güvenlik payı eklenir.
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="card-header">
+              <div>
+                <div class="card-title">Günlük Havalandırma Planı &amp; Geri Sayım Sayacı</div>
+                <div class="card-subtitle">Evde olduğunuz aralığa göre en temiz 2 saati seçer, süre bitince sesli uyarı verir.</div>
+              </div>
+            </div>
+
+            <div class="schedule-bar">
+              <div class="schedule-controls">
+                <label for="homeStart">Evdeyim:</label>
+                <select id="homeStart" class="time-select"></select>
+                <span>–</span>
+                <select id="homeEnd" class="time-select"></select>
+              </div>
+              <span id="bestWindowBadge" class="badge badge-ok">En İyi: 18:00 – 20:00</span>
+            </div>
+
+            <div id="timerPanel" class="timer-panel">
+              <div style="font-size:12px;font-weight:600;color:var(--text-muted);">
+                Önerilen Süre: <strong id="timerTargetLabel" style="color:var(--navy-900);">15 dakika</strong>
+              </div>
+              <div id="timerDisplay" class="timer-digits">00:15:00</div>
+              <div class="timer-btn-row">
+                <button id="btnTimerStart" type="button" class="btn-action btn-start">Başlat</button>
+                <button id="btnTimerPause" type="button" class="btn-action btn-pause">Duraklat</button>
+                <button id="btnTimerReset" type="button" class="btn-action btn-reset">Sıfırla</button>
+              </div>
+              <div class="sound-controls">
+                <label class="switch-label"><input id="soundToggle" type="checkbox" checked />Sesli Uyarı (Açık)</label>
+                <button id="btnTestSound" type="button" class="btn-action btn-test">Sesi Test Et</button>
+              </div>
+              <div id="timerFinishedBanner" class="timer-finished-banner">
+                <span>Süre doldu! Pencereyi kapatabilirsiniz.</span>
+                <button id="btnDismissAlert" type="button" class="btn-dismiss">Uyarıyı Kapat</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div class="card-title" style="font-size:13.5px;margin-bottom:8px;">Simülasyon Kaydırıcıları (Anlık Test)</div>
+            <div class="slider-group"><div class="slider-top"><label for="sliderWindDir">Rüzgâr Yönü</label><span id="lblWindDir">45° (KD)</span></div><input id="sliderWindDir" type="range" min="0" max="359" value="45" /></div>
+            <div class="slider-group"><div class="slider-top"><label for="sliderWindSpeed">Rüzgâr Hızı</label><span id="lblWindSpeed">12 km/sa</span></div><input id="sliderWindSpeed" type="range" min="0" max="50" value="12" /></div>
+            <div class="slider-group"><div class="slider-top"><label for="sliderPm25">PM2.5 Yoğunluğu</label><span id="lblPm25">26 µg/m³</span></div><input id="sliderPm25" type="range" min="5" max="90" value="26" /></div>
+            <div class="slider-group"><div class="slider-top"><label for="sliderTemp">Dış Sıcaklık</label><span id="lblTemp">12 °C</span></div><input id="sliderTemp" type="range" min="-5" max="35" value="12" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Önümüzdeki 6 Saatlik Risk Tahmini</div>
+            <div class="card-subtitle">Cihaz saatinden bir sonraki tam saatten başlayan dinamik saatlik risk eğrisi.</div>
+          </div>
+        </div>
+        <div id="forecastBars" class="chart-bars"></div>
+        <div id="forecastLabels" class="chart-labels"></div>
+      </div>
+    </section>
+
+    <section id="view-arazi" class="tab-panel">
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Arazi ve Topografya Etkisi</div><div class="card-subtitle">Dağ, vadi ve eğim yapısı rüzgârı ve kirlilik birikimini doğrudan değiştirir.</div></div></div>
+          <div class="terrain-selector">
+            <button type="button" class="terrain-btn active" data-terrain="vadi">Vadi İçi</button>
+            <button type="button" class="terrain-btn" data-terrain="yamac">Yamaç / Sırt</button>
+            <button type="button" class="terrain-btn" data-terrain="kiyi">Kıyı / Açık</button>
+          </div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 380 200" width="100%" height="200" role="img" aria-label="Eşyükselti eğrili vadi ve rüzgâr görseli">
+              <rect width="380" height="200" fill="#ecfdf5" />
+              <path d="M-10,30 Q90,10 160,72 T390,42" fill="none" stroke="#86efac" stroke-width="2" />
+              <path d="M-10,60 Q105,30 175,98 T390,72" fill="none" stroke="#4ade80" stroke-width="2" />
+              <path d="M-10,98 Q115,62 190,124 T390,98" fill="none" stroke="#22c55e" stroke-width="2.2" />
+              <path d="M-10,138 Q125,104 195,154 T390,134" fill="none" stroke="#16a34a" stroke-width="2.2" />
+              <path d="M-10,168 Q135,144 200,180 T390,168" fill="none" stroke="#15803d" stroke-width="2.2" />
+              <path d="M 35 170 Q 190 104 345 34" fill="none" stroke="#0284c7" stroke-width="20" stroke-opacity="0.16" stroke-linecap="round" />
+              <path d="M 75 138 Q 125 114 155 98" fill="none" stroke="#0369a1" stroke-width="3.2" stroke-linecap="round" />
+              <polygon points="161,95 149,95 154,104" fill="#0369a1" />
+              <path d="M 205 80 Q 250 58 286 42" fill="none" stroke="#0369a1" stroke-width="3.2" stroke-linecap="round" />
+              <polygon points="292,39 280,39 285,48" fill="#0369a1" />
+              <circle cx="190" cy="100" r="9" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
+              <text id="topoMapLabel" x="190" y="124" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Vadi İçi · Zonguldak</text>
+            </svg>
+          </div>
+          <div class="topo-metrics">
+            <div class="kpi-card"><div class="kpi-label">Rakım</div><div id="topoAlt" class="kpi-value">120 m</div></div>
+            <div class="kpi-card"><div class="kpi-label">Eğim</div><div id="topoSlope" class="kpi-value">%18</div></div>
+            <div class="kpi-card"><div class="kpi-label">Vadi Yönü</div><div id="topoDir" class="kpi-value">KD</div></div>
+          </div>
+          <div class="advice-banner" style="margin-bottom:0;">
+            <div>
+              <div class="advice-banner-title">Kirlilik Birikme Riski: <span id="topoRiskLabel">Yüksek (+8 puan)</span></div>
+              <div id="topoDesc" class="advice-banner-desc">Vadi içi alanlarda yamaçlar rüzgâr koridoru oluşturur; düşük rüzgâr hızlarında kirli hava tabanda birikebilir.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Rüzgâr Yönü – Kirlilik Koridoru Radarı</div><div class="card-subtitle">Konuma en yakın 6 kaynak. ≤35°: Rüzgâr Hattı · 35°–60°: Koridor Sınırı · &gt;60°: Rüzgâr Dışı.</div></div></div>
+          <div class="radar-center"><svg id="radarSvg" viewBox="0 0 300 300" width="280" height="280" role="img" aria-label="Kirlilik kaynakları ve rüzgâr koridoru radarı"></svg></div>
+          <div class="radar-legend">
+            <span class="radar-legend-item"><i class="dot" style="background:#0284c7;"></i> Konumunuz</span>
+            <span class="radar-legend-item"><i class="dot" style="background:#ef4444;"></i> Rüzgâr Hattında</span>
+            <span class="radar-legend-item"><i class="dot" style="background:#f59e0b;"></i> Koridor Sınırı</span>
+            <span class="radar-legend-item"><i class="dot" style="background:#10b981;"></i> Rüzgâr Dışı</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-kaynaklar" class="tab-panel">
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Türkiye Geneli Kirlilik Kaynakları (Haversine)</div><div class="card-subtitle">En yakın 10 kaynak için geometrik açı analizi.</div></div></div>
+          <div id="sourcesList" class="source-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Bölgesel Karşılaştırma Grafiği</div><div class="card-subtitle">Seçili 4 büyük sanayi/yerleşim odağı için Arazi Dahil / Hariç skorları.</div></div></div>
+          <div class="comp-legend">
+            <span class="radar-legend-item"><i class="dot" style="background:#0f172a;border-radius:3px;"></i> Arazi Etkisi Dahil</span>
+            <span class="radar-legend-item"><i class="dot" style="background:#f59e0b;border-radius:3px;"></i> Arazi Etkisi Hariç</span>
+          </div>
+          <div id="compChart" class="comp-chart"></div>
+          <div id="compLabels" class="comp-labels"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-tasarruf" class="tab-panel">
+      <div class="card" style="max-width:680px;margin:0 auto;">
+        <div class="card-header"><div><div class="card-title">Emisyon Azaltma ve Isınma Tasarrufu Hesaplayıcısı</div><div class="card-subtitle">Doğru havalandırma süresi ve kombi kısma oranıyla tahmini aylık ekonomik ve çevresel kazanç.</div></div></div>
+        <div style="font-size:12.5px;font-weight:700;color:#334155;margin-bottom:8px;">Isıtma Yakıt Türü</div>
+        <div class="fuel-row">
+          <button id="fuelGas" type="button" class="fuel-btn active">Doğalgaz</button>
+          <button id="fuelCoal" type="button" class="fuel-btn">Kömür</button>
+        </div>
+        <div class="slider-group"><div class="slider-top"><label for="sliderCut">Kombi / Isıtma Kısma Oranı</label><span id="lblCut">%10</span></div><input id="sliderCut" type="range" min="0" max="30" value="10" /></div>
+        <div class="savings-results">
+          <div class="savings-card savings-money"><div class="kpi-label">Tahmini Aylık Yakıt Tasarrufu</div><div id="saveMoney" class="savings-val">₺250</div></div>
+          <div class="savings-card savings-co2"><div class="kpi-label">Aylık CO₂ Emisyon Azaltımı</div><div id="saveCo2" class="savings-val">35 kg</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Veri Kaynağı: Open-Meteo / CAMS (CC BY 4.0) · Hibrit Doğrulama: WAQI/AQICN · Konum: GPS / Haversine</span>
+    <span>AeroRisk · TÜBİTAK 2204-A</span>
+  </footer>
+
+  <div id="printModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
+    <div class="modal-card">
+      <div id="printModalTitle" class="modal-title">A4 Rapor İçeriğini Seçin</div>
+      <div class="modal-sub">Yazdırılacak kategorileri işaretleyin. Seçimleriniz bu oturumda korunur.</div>
+      <div class="modal-quick-row">
+        <span id="selectedCountLabel" style="font-weight:700;color:#475569;">6 / 6 kategori seçili</span>
+        <div style="display:flex;gap:10px;">
+          <button id="btnSelectAllPrint" type="button" class="link-btn">Tümünü Seç</button>
+          <button id="btnClearAllPrint" type="button" class="link-btn">Temizle</button>
+        </div>
+      </div>
+      <div class="checklist-grid">
+        <label class="check-item"><input type="checkbox" class="print-cat-cb" data-cat="location" checked /><span>Konum &amp; Profil<span class="check-desc">Koordinat, hassasiyet profili ve arazi tipi</span></span></label>
+        <label class="check-item"><input type="checkbox" class="print-cat-cb" data-cat="score" checked /><span>Risk Skoru &amp; Formül<span class="check-desc">0–100 puan, WAQI düzeltmesi ve kırılım</span></span></label>
+        <label class="check-item"><input type="checkbox" class="print-cat-cb" data-cat="meteo" checked /><span>Meteoroloji, Kirleticiler &amp; Plan<span class="check-desc">PM2.5, PM10, SO₂, NO₂, O₃, EU AQI, WAQI</span></span></label>
+        <label class="check-item"><input type="checkbox" class="print-cat-cb" data-cat="radar" checked /><span>Radar &amp; Rüzgâr Koridoru<span class="check-desc">En yakın 6 kaynak radarı ve açı özeti</span></span></label>
+        <label class="check-item"><input type="checkbox" class="print-cat-cb" data-cat="sources" checked /><span>Kirlilik Kaynakları Tablosu<span class="check-desc">Haversine mesafe ve model ön tahmin durumu</span></span></label>
+        <label class="check-item"><input type="checkbox" class="print-cat-cb" data-cat="savings" checked /><span>Enerji &amp; Emisyon Tasarrufu<span class="check-desc">Yakıt türü, kısma oranı ve aylık kazanç</span></span></label>
+      </div>
+      <div class="modal-actions">
+        <button id="btnCancelPrint" type="button" class="btn-action btn-reset">İptal</button>
+        <button id="btnConfirmPrint" type="button" class="btn-action btn-start">Seçili Bölümlerle Yazdır</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="print-report" aria-label="Yazdırılabilir A4 Özet Rapor Kartı">
+    <div class="pr-header">
+      <div class="pr-brand">
+        <svg width="42" height="42" viewBox="0 0 120 120" fill="none">
+          <path d="M26 24L44 33V88L26 97V24Z" fill="#0f294a" stroke="#0f294a" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M94 24L76 33V88L94 97V24Z" fill="#0d9488" stroke="#0d9488" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M44 33H76V88H44V33Z" stroke="#0284c7" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M56 76L84 26" stroke="#0f294a" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="86" cy="23" r="6.5" fill="#10b981"/>
+        </svg>
+        <div>
+          <h1>Aero<span style="color:#0284c7;">Risk</span></h1>
+          <div style="font-size:9.5pt;color:#475569;margin-top:2px;">Türkiye Akıllı Havalandırma Karar Destek Sistemi · TÜBİTAK 2204-A</div>
+        </div>
+      </div>
+      <div style="text-align:right;font-size:9pt;">
+        <div><strong>Tarih/Saat:</strong> <span id="prDate">--</span></div>
+        <div><strong>Bölge:</strong> <span id="prRegion">Zonguldak</span></div>
+      </div>
+    </div>
+
+    <div class="pr-grid">
+      <div class="pr-box pr-section" data-cat="location">
+        <div class="pr-label">Konum &amp; Profil</div>
+        <div>Koordinat: <strong id="prCoords">--</strong></div>
+        <div>Hassasiyet Profili: <strong id="prProfile">--</strong></div>
+        <div>Arazi Tipi: <strong id="prTerrain">--</strong></div>
+      </div>
+      <div class="pr-box pr-section" data-cat="score">
+        <div class="pr-label">Risk Skoru (0–100)</div>
+        <div style="font-size:15pt;font-weight:800;"><span id="prScore">--</span> / 100</div>
+        <div style="font-size:9pt;color:#475569;" id="prBreakdown">--</div>
+      </div>
+    </div>
+
+    <div class="pr-grid pr-section" data-cat="meteo">
+      <div class="pr-box">
+        <div class="pr-label">Meteoroloji &amp; Kirleticiler (CAMS)</div>
+        <div>Sıcaklık: <strong id="prTemp">--</strong> · Rüzgâr: <strong id="prWind">--</strong></div>
+        <div>PM2.5: <strong id="prPm25">--</strong> · PM10: <strong id="prPm10">--</strong></div>
+        <div>SO₂: <strong id="prSo2">--</strong> · NO₂: <strong id="prNo2">--</strong> · O₃: <strong id="prO3">--</strong> · EU AQI: <strong id="prEuAqi">--</strong></div>
+        <div id="prWaqiRow" style="margin-top:4px;font-size:8.6pt;color:#065f46;"><strong>WAQI İstasyon:</strong> Kapalı (yalnızca Open-Meteo CAMS modeli)</div>
+      </div>
+      <div class="pr-box">
+        <div class="pr-label">Havalandırma Planı</div>
+        <div>Evde Olunan Aralık: <strong id="prHomeRange">--</strong></div>
+        <div>En İyi 2 Saatlik Pencere: <strong id="prBestWindow">--</strong></div>
+        <div>Önerilen Süre: <strong id="prMins">--</strong></div>
+      </div>
+    </div>
+
+    <div class="pr-section" data-cat="radar">
+      <div class="pr-title">Rüzgâr Yönü – Kirlilik Koridoru Radarı</div>
+      <div class="pr-radar-box">
+        <svg id="prRadarSvg" viewBox="0 0 300 300" width="190" height="190" style="flex-shrink:0;"></svg>
+        <div style="font-size:9.3pt;line-height:1.55;">
+          <div style="font-weight:700;margin-bottom:6px;">Radar Özeti</div>
+          <div>Aktif Rüzgâr: <strong id="prRadarWind">--</strong></div>
+          <div>Rüzgâr Hattındaki Kaynak Sayısı: <strong id="prRadarAlignedCount">--</strong></div>
+          <div id="prRadarAlignedList" style="color:#475569;margin-top:4px;">--</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pr-section" data-cat="sources">
+      <div class="pr-title">En Yakın Kirlilik Kaynakları Mesafe ve Açı Analizi</div>
+      <table class="pr-table">
+        <thead><tr><th>Kirlilik Kaynağı</th><th>Mesafe</th><th>Pusula</th><th>Açı Farkı</th><th>Değerlendirme (Ön Tahmin)</th></tr></thead>
+        <tbody id="prSourcesBody"></tbody>
+      </table>
+    </div>
+
+    <div class="pr-section" data-cat="savings">
+      <div class="pr-title">Enerji ve Emisyon Tasarrufu</div>
+      <table class="pr-table">
+        <thead><tr><th>Yakıt Türü</th><th>Kısma Oranı</th><th>Aylık Tasarruf</th><th>Aylık CO₂ Azalımı</th></tr></thead>
+        <tbody><tr><td id="prFuel">Doğalgaz</td><td id="prCut">%10</td><td id="prMoney">₺250</td><td id="prCo2">35 kg</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="pr-foot">
+      <span>Sınırlılık: Anlık baca ölçümü değildir; Open-Meteo/CAMS + opsiyonel WAQI hibrit karar destek ön tahminidir.</span>
+      <span>AeroRisk · TÜBİTAK 2204-A</span>
+    </div>
+  </section>
+
+  <script>
+    const regions = {
+      catalagzi:  { name: "Zonguldak (Çatalağzı)", lat: 41.5180, lon: 31.8920, defaultTerrain: "vadi",  baseOffset: 2 },
+      istanbul:   { name: "İstanbul (Marmara)",    lat: 41.0082, lon: 28.9784, defaultTerrain: "kiyi",  baseOffset: 2 },
+      kocaeli:    { name: "Kocaeli (Dilovası)",    lat: 40.7858, lon: 29.5372, defaultTerrain: "vadi",  baseOffset: 4 },
+      izmir:      { name: "İzmir (Aliağa)",        lat: 38.8000, lon: 26.9700, defaultTerrain: "kiyi",  baseOffset: 2 },
+      ankara:     { name: "Ankara (İç Anadolu)",   lat: 39.9334, lon: 32.8597, defaultTerrain: "vadi",  baseOffset: 1 },
+      iskenderun: { name: "Hatay (İskenderun)",    lat: 36.5872, lon: 36.1735, defaultTerrain: "kiyi",  baseOffset: 3 },
+      elazig:     { name: "Kahramanmaraş (Afşin–Elbistan)", lat: 38.3300, lon: 36.9800, defaultTerrain: "vadi", baseOffset: 3 },
+      mugla:      { name: "Muğla (Yatağan)",       lat: 37.3389, lon: 28.1417, defaultTerrain: "yamac", baseOffset: 1 },
+      bursa:      { name: "Bursa (Ova)",           lat: 40.1885, lon: 29.0610, defaultTerrain: "vadi",  baseOffset: 2 },
+      adana:      { name: "Adana (Çukurova)",      lat: 37.0000, lon: 35.3213, defaultTerrain: "kiyi",  baseOffset: 1 }
+    };
+
+    const pollutionSources = [
+      { name: "Çatalağzı Termik Santrali", shortName: "Çatalağzı", lat: 41.5194, lon: 31.8942, maxWeight: 14, type: "Termik" },
+      { name: "Ereğli Demir Çelik (ERDEMİR)", shortName: "ERDEMİR", lat: 41.2800, lon: 31.4100, maxWeight: 12, type: "Demir-Çelik" },
+      { name: "Karabük Demir Çelik (KARDEMİR)", shortName: "KARDEMİR", lat: 41.1960, lon: 32.6200, maxWeight: 12, type: "Demir-Çelik" },
+      { name: "Zonguldak Liman & D010 Sahil Yolu", shortName: "D010", lat: 41.5140, lon: 31.8890, maxWeight: 6, type: "Liman/Ulaşım" },
+      { name: "Dilovası / Gebze Ağır Sanayi Bölgesi", shortName: "Dilovası", lat: 40.7860, lon: 29.5370, maxWeight: 15, type: "Ağır Sanayi" },
+      { name: "Tüpraş İzmit Rafinerisi & Limanı", shortName: "Tüpraş İzm", lat: 40.7530, lon: 29.7870, maxWeight: 13, type: "Rafineri" },
+      { name: "İstanbul TEM / E-5 Trafik Koridoru", shortName: "İst. TEM", lat: 41.0550, lon: 28.9200, maxWeight: 10, type: "Trafik" },
+      { name: "Ambarlı & Marmara Liman Sahası", shortName: "Ambarlı", lat: 40.9680, lon: 28.6850, maxWeight: 9, type: "Liman" },
+      { name: "Bursa OSB & Otomotiv Sanayi", shortName: "Bursa OSB", lat: 40.2300, lon: 28.9500, maxWeight: 11, type: "OSB" },
+      { name: "Çan Termik Santrali (Çanakkale)", shortName: "Çan TS", lat: 40.0300, lon: 27.0500, maxWeight: 11, type: "Termik" },
+      { name: "Aliağa Petrokimya, Rafineri & Liman", shortName: "Aliağa", lat: 38.8000, lon: 26.9700, maxWeight: 14, type: "Rafineri" },
+      { name: "Soma Termik Santrali (Manisa)", shortName: "Soma TS", lat: 39.1800, lon: 27.6000, maxWeight: 13, type: "Termik" },
+      { name: "Yatağan Termik Santrali (Muğla)", shortName: "Yatağan", lat: 37.3300, lon: 28.1400, maxWeight: 12, type: "Termik" },
+      { name: "Kemerköy / Yeniköy Termik Santrali", shortName: "Kemerköy", lat: 37.0200, lon: 27.8800, maxWeight: 11, type: "Termik" },
+      { name: "Kırıkkale Rafineri & Sanayi", shortName: "Kırıkkale", lat: 39.8400, lon: 33.5000, maxWeight: 11, type: "Rafineri" },
+      { name: "Çayırhan Termik Santrali (Ankara)", shortName: "Çayırhan", lat: 40.0900, lon: 31.6900, maxWeight: 12, type: "Termik" },
+      { name: "Ankara Kentsel Isınma & Trafik", shortName: "Ankara", lat: 39.9330, lon: 32.8590, maxWeight: 9, type: "Kentsel" },
+      { name: "Seyitömer / Tunçbilek Termik (Kütahya)", shortName: "Seyitömer", lat: 39.5700, lon: 29.8800, maxWeight: 12, type: "Termik" },
+      { name: "Sivas Kangal Termik Santrali", shortName: "Kangal TS", lat: 39.0800, lon: 37.3000, maxWeight: 11, type: "Termik" },
+      { name: "Konya OSB & Tarım-Sanayi", shortName: "Konya OSB", lat: 37.9500, lon: 32.5500, maxWeight: 8, type: "OSB" },
+      { name: "İskenderun Demir Çelik & Liman", shortName: "İSDEMİR", lat: 36.6000, lon: 36.1700, maxWeight: 14, type: "Demir-Çelik" },
+      { name: "Sugözü / Yumurtalık Termik Santrali", shortName: "Sugözü TS", lat: 36.8300, lon: 35.8500, maxWeight: 13, type: "Termik" },
+      { name: "Mersin Liman & Sanayi Koridoru", shortName: "Mersin", lat: 36.8000, lon: 34.6300, maxWeight: 9, type: "Liman" },
+      { name: "Afşin–Elbistan Termik Santralleri", shortName: "Elbistan", lat: 38.3300, lon: 36.9800, maxWeight: 15, type: "Termik" },
+      { name: "Samsun Liman & Sanayi Bölgesi", shortName: "Samsun", lat: 41.2800, lon: 36.3600, maxWeight: 8, type: "Liman" },
+      { name: "Gaziantep OSB & Tekstil Sanayi", shortName: "G.Antep", lat: 37.1400, lon: 37.3500, maxWeight: 10, type: "OSB" },
+      { name: "Batman Rafinerisi & Sanayi", shortName: "Batman", lat: 37.8800, lon: 41.1300, maxWeight: 10, type: "Rafineri" },
+      { name: "Diyarbakır / Doğu Kentsel Isınma", shortName: "D.Bakır", lat: 37.9100, lon: 40.2300, maxWeight: 7, type: "Kentsel" },
+      { name: "Şırnak Silopi Termik Santrali", shortName: "Silopi TS", lat: 37.2400, lon: 42.4700, maxWeight: 11, type: "Termik" }
+    ];
+
+    const terrainProfiles = {
+      vadi:  { label: "Vadi İçi", riskLabel: "Yüksek", bonus: 8, alt: "120 m", slope: "%18", valleyDir: "KD", desc: "Vadi içi alanlarda yamaçlar rüzgâr koridoru oluşturur; düşük rüzgâr hızlarında kirli hava tabanda birikebilir." },
+      yamac: { label: "Yamaç / Sırt", riskLabel: "Orta", bonus: 5, alt: "185 m", slope: "%22", valleyDir: "K-KD", desc: "Yamaç ve sırt bölgeleri daha açık hava akışı alır; rüzgâr doğrudan santral veya yoldan geliyorsa etki artar." },
+      kiyi:  { label: "Kıyı / Açık", riskLabel: "Düşük", bonus: 2, alt: "15 m", slope: "%4", valleyDir: "Açık", desc: "Kıyı ve açık arazilerde deniz meltemi sayesinde kirlilik daha hızlı seyrelir; birikme riski düşüktür." }
+    };
+
+    const sensitivityProfiles = {
+      standart: { label: "Standart (1.00×)", mult: 1.00, minFactor: 1.00 },
+      cocuk:    { label: "Çocuk / Yaşlı (1.15×)", mult: 1.15, minFactor: 0.80 },
+      astim:    { label: "Astım / Solunum (1.30×)", mult: 1.30, minFactor: 0.65 }
+    };
+
+    const state = {
+      region: "catalagzi", userLat: 41.5180, userLon: 31.8920, isLiveGps: false,
+      terrain: "vadi", includeTerrain: true, profile: "standart",
+      windDir: 45, windSpeed: 12, pm25: 26,
+      pm10: null, so2: null, no2: null, o3: null, euAqi: null, temp: 12,
+      fuel: "gas", cutPercent: 10, homeStart: 17, homeEnd: 23, hourly24: null,
+      soundEnabled: true, autoRefreshMinutes: 15, nextRefreshSec: 15 * 60,
+      waqiToken: localStorage.getItem("aerorisk_waqi_token") || "",
+      waqiData: null,
+      printCategories: { location: true, score: true, meteo: true, radar: true, sources: true, savings: true }
+    };
+
+    let timerInterval = null, timerSecondsLeft = 15 * 60, timerRunning = false, audioCtx = null, currentRecommendedMins = 15, lastEvalItems = [];
+
+    function playChimeOnce(startOffsetSec) {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime + (startOffsetSec || 0);
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = "sine"; osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.42);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.16); osc.stop(now + idx * 0.16 + 0.45);
+        });
+      } catch (e) {}
+    }
+
+    function playAlarmSound(n) { if (!state.soundEnabled) return; for (let i = 0; i < (n || 3); i++) playChimeOnce(i * 0.95); }
+    function triggerTimerCompletionAlerts() {
+      playAlarmSound(3);
+      try { if ("Notification" in window && Notification.permission === "granted") new Notification("Havalandırma Süresi Doldu!", { body: "Pencereyi kapatabilirsiniz. (AeroRisk)" }); } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+      document.getElementById("timerFinishedBanner").classList.add("show");
+      document.getElementById("timerPanel").classList.add("alert-active");
+    }
+
+    const compassNames = ["K", "KD", "D", "GD", "G", "GB", "B", "KB"];
+    const getCompass = deg => compassNames[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+    const toRad = d => (d * Math.PI) / 180, toDeg = r => (r * 180) / Math.PI;
+    const fmtPoll = (val, unit) => (val === null || val === undefined || Number.isNaN(val)) ? "--" : (val + (unit ? " " + unit : ""));
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371, dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+    function calcBearing(lat1, lon1, lat2, lon2) {
+      const f1 = toRad(lat1), f2 = toRad(lat2), dLon = toRad(lon2 - lon1);
+      const y = Math.sin(dLon) * Math.cos(f2), x = Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dLon);
+      return (Math.round(toDeg(Math.atan2(y, x))) + 360) % 360;
+    }
+    const angleDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+    function updateClock() { const now = new Date(); document.getElementById("liveClock").textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") + ":" + String(now.getSeconds()).padStart(2, "0"); }
+
+    function calcBaseScore(pm25, windSpeed, temp, offset) {
+      const pmPart = Math.min(100, (pm25 / 60) * 100) * 0.50;
+      const speedPart = Math.max(0, 100 - (windSpeed / 30) * 100) * 0.30;
+      const tempPart = Math.max(0, Math.min(100, ((24 - temp) / 30) * 100)) * 0.20;
+      return Math.round(Math.max(8, Math.min(82, pmPart + speedPart + tempPart + (offset || 0))));
+    }
+    function calcTerrainBonus(terrainKey, windSpeed) { return Math.max(2, Math.min(12, terrainProfiles[terrainKey].bonus + (windSpeed <= 6 ? 2 : 0))); }
+
+    function calcWaqiAdjustment(modelPm25) {
+      if (!state.waqiData) return { bonus: 0, note: "Kapalı (sadece CAMS modeli)" };
+      const stAqi = state.waqiData.aqi, stPm25 = state.waqiData.pm25;
+      if (stPm25 !== null && Number.isFinite(modelPm25)) {
+        const diff = stPm25 - modelPm25;
+        if (diff >= 15) return { bonus: 10, note: "İstasyon modelden +" + diff + " daha kirli (+10 güvenlik puanı)" };
+        if (diff >= 7)  return { bonus: 5,  note: "İstasyon modelden +" + diff + " daha yüksek (+5 güvenlik puanı)" };
+        if (diff <= -10) return { bonus: 0, note: "İstasyon modelden daha temiz (" + diff + "), ihtiyatlı CAMS baz alındı" };
+        return { bonus: 0, note: "CAMS modeli istasyonla uyumlu (fark: " + (diff >= 0 ? "+" : "") + diff + ")" };
+      }
+      if (stAqi !== null && stAqi >= 150) return { bonus: 10, note: "Yüksek istasyon AQI (" + stAqi + ") (+10 güvenlik puanı)" };
+      if (stAqi !== null && stAqi >= 100) return { bonus: 5,  note: "Orta-yüksek istasyon AQI (" + stAqi + ") (+5 güvenlik puanı)" };
+      return { bonus: 0, note: "İstasyon AQI normal aralıkta (" + (stAqi ?? "--") + ")" };
+    }
+
+    function classifyCorridor(diff, windSpeed) {
+      if (windSpeed < 2) return { key: "calm", label: "Durgun Hava (<2 km/sa)", badge: "badge-warn", color: "#f59e0b", rowCls: "buffer" };
+      if (diff <= 35) return { key: "aligned", label: "Rüzgâr Hattında (Ön Uyarı)", badge: "badge-danger", color: "#ef4444", rowCls: "aligned" };
+      if (diff <= 60) return { key: "buffer", label: "Koridor Sınırı (35°–60°)", badge: "badge-warn", color: "#f59e0b", rowCls: "buffer" };
+      return { key: "outside", label: "Rüzgâr Dışı (Model Ön Tahmini)", badge: "badge-ok", color: "#10b981", rowCls: "" };
+    }
+
+    function evaluateSources(lat, lon, windDir, windSpeed) {
+      let totalEffect = 0;
+      const items = pollutionSources.map(src => {
+        const distKm = haversineKm(lat, lon, src.lat, src.lon), bearing = calcBearing(lat, lon, src.lat, src.lon);
+        const diff = Math.round(angleDiff(windDir, bearing)), status = classifyCorridor(diff, windSpeed), isAligned = status.key === "aligned";
+        const distFactor = Math.max(0.05, Math.min(1, 1 / (1 + distKm * 0.08)));
+        const angleFactor = isAligned ? 1 : (status.key === "buffer" ? 0.45 : Math.max(0.1, 1 - diff / 180) * 0.25);
+        totalEffect += Math.round(src.maxWeight * distFactor * angleFactor);
+        return { name: src.name, shortName: src.shortName, type: src.type, distKm, bearing, diff, isAligned, status };
+      });
+      items.sort((a, b) => a.distKm - b.distKm);
+      return { items, distanceDirBonus: Math.min(18, totalEffect) };
+    }
+
+    const getBarColor = score => score >= 70 ? "#ef4444" : (score >= 40 ? "#f59e0b" : "#10b981");
+    function getRecommendedMinutes(score, profileKey) {
+      let base = 25;
+      if (score >= 75) base = 5; else if (score >= 55) base = 10; else if (score >= 35) base = 18;
+      return Math.max(3, Math.round(base * sensitivityProfiles[profileKey].minFactor));
+    }
+
+    function buildHourlyProfile(baseTotal, regionOffset, terrainBonus, mult) {
+      const arr = [];
+      if (state.hourly24 && state.hourly24.length >= 24) {
+        for (let h = 0; h < 24; h++) {
+          const item = state.hourly24[h], b = calcBaseScore(item.pm25, item.windSpeed, item.temp, regionOffset);
+          arr.push({ hour: h, label: String(h).padStart(2, "0") + ":00", value: Math.round(Math.max(10, Math.min(100, (b + terrainBonus) * mult))) });
+        }
+      } else {
+        for (let h = 0; h < 24; h++) {
+          let delta = 0;
+          if (h >= 7 && h <= 9) delta = 6; else if (h >= 18 && h <= 21) delta = 9; else if (h >= 12 && h <= 16) delta = -7; else if (h >= 1 && h <= 5) delta = -8;
+          arr.push({ hour: h, label: String(h).padStart(2, "0") + ":00", value: Math.max(10, Math.min(100, baseTotal + delta)) });
+        }
+      }
+      return arr;
+    }
+
+    function findBestWindowInRange(hourly24Scores, startH, endH) {
+      const hours = [];
+      if (endH > startH) { for (let h = startH; h <= endH; h++) hours.push(hourly24Scores[h]); }
+      else { for (let h = startH; h < 24; h++) hours.push(hourly24Scores[h]); for (let h = 0; h <= endH; h++) hours.push(hourly24Scores[h]); }
+      if (hours.length < 2) { const only = hours[0] || hourly24Scores[0]; return only.label + " – " + String((only.hour + 1) % 24).padStart(2, "0") + ":00"; }
+      let bestIdx = 0, bestAvg = Infinity;
+      for (let i = 0; i < hours.length - 1; i++) { const avg = (hours[i].value + hours[i + 1].value) / 2; if (avg < bestAvg) { bestAvg = avg; bestIdx = i; } }
+      const s = hours[bestIdx];
+      return s.label + " – " + String((s.hour + 2) % 24).padStart(2, "0") + ":00";
+    }
+
+    function buildRadarSvgHtml(srcItems, markerIdSuffix) {
+      const nearestForRadar = srcItems.slice(0, 6), cx = 150, cy = 150, maxR = 108;
+      const maxDist = Math.max(20.0, ...nearestForRadar.map(s => s.distKm)), markerId = "wArrow_" + (markerIdSuffix || "main");
+      const wRad = toRad(state.windDir - 90), wx1 = cx + Math.cos(wRad) * (maxR + 8), wy1 = cy + Math.sin(wRad) * (maxR + 8), wx2 = cx + Math.cos(wRad) * 22, wy2 = cy + Math.sin(wRad) * 22;
+      let html = '<circle cx="' + cx + '" cy="' + cy + '" r="' + maxR + '" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + (maxR * 0.66) + '" fill="none" stroke="#e2e8f0" stroke-dasharray="4 4" />' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + (maxR * 0.33) + '" fill="none" stroke="#e2e8f0" stroke-dasharray="4 4" />' +
+        '<line x1="' + cx + '" y1="' + (cy - maxR) + '" x2="' + cx + '" y2="' + (cy + maxR) + '" stroke="#e2e8f0" />' +
+        '<line x1="' + (cx - maxR) + '" y1="' + cy + '" x2="' + (cx + maxR) + '" y2="' + cy + '" stroke="#e2e8f0" />' +
+        '<text x="' + cx + '" y="24" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">K (0°)</text>';
+      const startA = toRad(state.windDir - 35 - 90), endA = toRad(state.windDir + 35 - 90);
+      html += '<path d="M ' + cx + ' ' + cy + ' L ' + (cx + Math.cos(startA) * maxR) + ' ' + (cy + Math.sin(startA) * maxR) + ' A ' + maxR + ' ' + maxR + ' 0 0 1 ' + (cx + Math.cos(endA) * maxR) + ' ' + (cy + Math.sin(endA) * maxR) + ' Z" fill="#0284c7" fill-opacity="0.10" />';
+      nearestForRadar.forEach(s => {
+        const bRad = toRad(s.bearing - 90), r = Math.max(26, Math.min(maxR - 12, (s.distKm / maxDist) * (maxR - 12)));
+        const px = cx + Math.cos(bRad) * r, py = cy + Math.sin(bRad) * r, color = s.status.color;
+        html += '<line x1="' + cx + '" y1="' + cy + '" x2="' + px + '" y2="' + py + '" stroke="' + color + '" stroke-width="' + (s.isAligned ? 2.6 : 1.3) + '" ' + (s.isAligned ? '' : 'stroke-dasharray="3 3"') + ' />';
+        html += '<circle cx="' + px + '" cy="' + py + '" r="6.5" fill="' + color + '" stroke="#ffffff" stroke-width="1.8" />';
+        html += '<text x="' + px + '" y="' + (py - 9) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + (s.isAligned ? "#991b1b" : "#334155") + '">' + s.shortName + '</text>';
+      });
+      html += '<defs><marker id="' + markerId + '" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0369a1"/></marker></defs>';
+      html += '<line x1="' + wx1 + '" y1="' + wy1 + '" x2="' + wx2 + '" y2="' + wy2 + '" stroke="#0369a1" stroke-width="2.6" marker-end="url(#' + markerId + ')" />';
+      html += '<circle cx="' + cx + '" cy="' + cy + '" r="7.5" fill="#0284c7" stroke="#ffffff" stroke-width="2.5" />';
+      return html;
+    }
+
+    function renderRadar(srcItems) { document.getElementById("radarSvg").innerHTML = buildRadarSvgHtml(srcItems, "live"); document.getElementById("prRadarSvg").innerHTML = buildRadarSvgHtml(srcItems, "print"); }
+    const formatTimer = sec => String(Math.floor(sec / 3600)).padStart(2, "0") + ":" + String(Math.floor((sec % 3600) / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+    const formatMinSec = sec => String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+    function setWaqiBadge(text, cls) { const b = document.getElementById("waqiStatusBadge"); if (b) { b.textContent = text; b.className = "badge " + cls; } }
+
+    function renderWaqiBadge() {
+      const box = document.getElementById("waqiBadgeBox"), prRow = document.getElementById("prWaqiRow");
+      if (!state.waqiData) { box.style.display = "none"; prRow.innerHTML = "<strong>WAQI İstasyon:</strong> Kapalı (yalnızca Open-Meteo CAMS modeli)"; return; }
+      const waqiAdj = calcWaqiAdjustment(state.pm25);
+      box.style.display = "flex";
+      document.getElementById("waqiAqiVal").textContent = state.waqiData.aqi ?? "--";
+      document.getElementById("waqiMetaVal").textContent = state.waqiData.city + " · " + waqiAdj.note + " · Zaman: " + state.waqiData.time;
+      prRow.innerHTML = "<strong>WAQI İstasyon:</strong> " + state.waqiData.city + " · AQI: " + (state.waqiData.aqi ?? "--") + (state.waqiData.pm25 !== null ? " · PM2.5: " + state.waqiData.pm25 : "") + " · " + waqiAdj.note;
+    }
+
+    function renderAll() {
+      const reg = regions[state.region], prof = sensitivityProfiles[state.profile];
+      const baseScore = calcBaseScore(state.pm25, state.windSpeed, state.temp, reg.baseOffset);
+      const rawBonus = calcTerrainBonus(state.terrain, state.windSpeed), activeBonus = state.includeTerrain ? rawBonus : 0;
+      const srcEval = evaluateSources(state.userLat, state.userLon, state.windDir, state.windSpeed);
+      lastEvalItems = srcEval.items;
+
+      const waqiAdj = calcWaqiAdjustment(state.pm25);
+      const preProf = Math.min(100, baseScore + activeBonus + Math.round(srcEval.distanceDirBonus * 0.4) + waqiAdj.bonus);
+      const totalScore = Math.max(10, Math.min(100, Math.round(preProf * prof.mult)));
+      currentRecommendedMins = getRecommendedMinutes(totalScore, state.profile);
+
+      if (!timerRunning && !document.getElementById("timerFinishedBanner").classList.contains("show")) {
+        timerSecondsLeft = currentRecommendedMins * 60;
+        document.getElementById("timerDisplay").textContent = formatTimer(timerSecondsLeft);
+      }
+      document.getElementById("timerTargetLabel").textContent = currentRecommendedMins + " dakika";
+
+      const arcLen = 251.2;
+      document.getElementById("gaugeArc").style.strokeDashoffset = arcLen - (arcLen * totalScore / 100);
+      document.getElementById("gaugeArc").style.stroke = getBarColor(totalScore);
+      document.getElementById("riskScoreVal").textContent = totalScore;
+
+      const badge = document.getElementById("riskBadge"), adviceDetail = document.getElementById("adviceDetail");
+      if (totalScore >= 70) { badge.textContent = "Yüksek Risk"; badge.className = "badge badge-danger"; adviceDetail.textContent = "Yüksek risk nedeniyle yalnızca çok kısa süreli havalandırma önerilir."; }
+      else if (totalScore >= 40) { badge.textContent = "Orta Risk"; badge.className = "badge badge-warn"; adviceDetail.textContent = "Kısa süreli ve karşılıklı (çapraz) havalandırma uygundur."; }
+      else { badge.textContent = "Düşük Risk"; badge.className = "badge badge-ok"; adviceDetail.textContent = "Hava temiz; pencereleri rahatça açıp tam havalandırma yapabilirsiniz."; }
+
+      document.getElementById("minsBadge").textContent = "Öneri: " + currentRecommendedMins + " dk";
+      document.getElementById("adviceMinutes").textContent = currentRecommendedMins + " dakika";
+      document.getElementById("locationBadge").textContent = reg.name + (state.isLiveGps ? " (GPS)" : "");
+      document.getElementById("coordTag").textContent = state.userLat.toFixed(4) + "°K, " + state.userLon.toFixed(4) + "°D";
+      document.getElementById("breakdownText").textContent =
+        "Temel: " + baseScore + " + Topografya: +" + activeBonus +
+        (waqiAdj.bonus ? " + İstasyon Düzeltme: +" + waqiAdj.bonus : "") +
+        " × Hassasiyet: " + prof.mult.toFixed(2) + " = Toplam: " + totalScore;
+
+      document.getElementById("toggleOn").classList.toggle("active", state.includeTerrain);
+      document.getElementById("toggleOff").classList.toggle("active", !state.includeTerrain);
+      document.querySelectorAll(".profile-btn").forEach(b => b.classList.toggle("active", b.dataset.profile === state.profile));
+
+      const comp = getCompass(state.windDir);
+      document.getElementById("kpiTemp").textContent = state.temp + " °C";
+      document.getElementById("kpiPm25").textContent = state.pm25 + " µg/m³";
+      document.getElementById("kpiWindSpeed").textContent = state.windSpeed + " km/sa";
+      document.getElementById("kpiWindDir").textContent = state.windDir + "° (" + comp + ")";
+      document.getElementById("kpiPm10").textContent = fmtPoll(state.pm10, "µg/m³");
+      document.getElementById("kpiSo2").textContent = fmtPoll(state.so2, "µg/m³");
+      document.getElementById("kpiNo2").textContent = fmtPoll(state.no2, "µg/m³");
+      document.getElementById("kpiO3").textContent = fmtPoll(state.o3, "µg/m³");
+      document.getElementById("kpiEuAqi").textContent = fmtPoll(state.euAqi, "");
+
+      document.getElementById("lblTemp").textContent = state.temp + " °C";
+      document.getElementById("lblPm25").textContent = state.pm25 + " µg/m³";
+      document.getElementById("lblWindSpeed").textContent = state.windSpeed + " km/sa";
+      document.getElementById("lblWindDir").textContent = state.windDir + "° (" + comp + ")";
+
+      const h24 = buildHourlyProfile(totalScore, reg.baseOffset, activeBonus, prof.mult);
+      const bestWindow = findBestWindowInRange(h24, state.homeStart, state.homeEnd);
+      document.getElementById("bestWindowBadge").textContent = "En İyi: " + bestWindow;
+
+      const nowH = new Date().getHours(), nextSix = [];
+      for (let i = 1; i <= 6; i++) nextSix.push(h24[(nowH + i) % 24]);
+      document.getElementById("forecastBars").innerHTML = nextSix.map(p => '<div class="chart-col"><span class="chart-val">' + p.value + '</span><div class="chart-bar" style="height:' + Math.max(14, p.value) + '%;background:' + getBarColor(p.value) + ';"></div></div>').join("");
+      document.getElementById("forecastLabels").innerHTML = nextSix.map(p => '<span>' + p.label + '</span>').join("");
+
+      const tp = terrainProfiles[state.terrain];
+      document.querySelectorAll(".terrain-btn").forEach(b => b.classList.toggle("active", b.dataset.terrain === state.terrain));
+      document.getElementById("topoAlt").textContent = tp.alt; document.getElementById("topoSlope").textContent = tp.slope; document.getElementById("topoDir").textContent = tp.valleyDir;
+      document.getElementById("topoRiskLabel").textContent = tp.riskLabel + " (+" + rawBonus + " puan)";
+      document.getElementById("topoDesc").textContent = tp.desc; document.getElementById("topoMapLabel").textContent = tp.label + " · " + reg.name;
+
+      renderRadar(srcEval.items);
+      const top10 = srcEval.items.slice(0, 10);
+      document.getElementById("sourcesList").innerHTML = top10.map(s =>
+        '<div class="source-row ' + s.status.rowCls + '"><div><div class="source-title">' + s.name + ' <span style="font-size:11px;font-weight:600;color:#64748b;">(' + s.type + ')</span></div>' +
+        '<div class="source-sub">Mesafe: <strong>' + s.distKm.toFixed(1) + ' km</strong> · Pusula: ' + s.bearing + '° (' + getCompass(s.bearing) + ') · Açı Farkı: ' + s.diff + '°</div></div>' +
+        '<span class="badge ' + s.status.badge + '">' + s.status.label + '</span></div>'
+      ).join("");
+
+      renderComparison(); renderWaqiBadge();
+      updatePrint(totalScore, baseScore, activeBonus, waqiAdj.bonus, prof, tp, bestWindow, top10, srcEval.items);
+    }
+
+    function renderComparison() {
+      const keys = ["catalagzi", "kocaeli", "izmir", "ankara"];
+      let bars = "", labels = "";
+      keys.forEach(k => {
+        const r = regions[k], base = calcBaseScore(state.pm25, state.windSpeed, state.temp, r.baseOffset), withT = Math.min(100, base + calcTerrainBonus(r.defaultTerrain, state.windSpeed));
+        bars += '<div class="comp-pair"><div class="comp-col"><span class="comp-num">' + withT + '</span><div class="comp-fill" style="height:' + Math.max(12, withT) + '%;background:#0f172a;"></div></div><div class="comp-col"><span class="comp-num">' + base + '</span><div class="comp-fill" style="height:' + Math.max(12, base) + '%;background:#f59e0b;"></div></div></div>';
+        labels += '<span>' + r.name.split(" ")[0] + '</span>';
+      });
+      document.getElementById("compChart").innerHTML = bars; document.getElementById("compLabels").innerHTML = labels;
+    }
+
+    function updateSavings() {
+      const cut = state.cutPercent; document.getElementById("lblCut").textContent = "%" + cut;
+      const baseM = state.fuel === "gas" ? 2500 : 2200, baseC = state.fuel === "gas" ? 350 : 650;
+      document.getElementById("saveMoney").textContent = "₺" + Math.round(baseM * cut / 100).toLocaleString("tr-TR");
+      document.getElementById("saveCo2").textContent = Math.round(baseC * cut / 100) + " kg";
+      document.getElementById("fuelGas").classList.toggle("active", state.fuel === "gas");
+      document.getElementById("fuelCoal").classList.toggle("active", state.fuel === "coal");
+    }
+
+    function applyPrintCategoryVisibility() {
+      document.querySelectorAll(".pr-section").forEach(sec => sec.classList.toggle("excluded", !state.printCategories[sec.dataset.cat]));
+      const total = Object.keys(state.printCategories).length, checked = Object.values(state.printCategories).filter(Boolean).length;
+      document.getElementById("selectedCountLabel").textContent = checked + " / " + total + " kategori seçili";
+      document.getElementById("btnConfirmPrint").disabled = checked === 0;
+    }
+
+    function updatePrint(total, base, bonus, waqiBonus, prof, tp, bestWindow, top10, allItems) {
+      document.getElementById("prDate").textContent = new Date().toLocaleString("tr-TR");
+      document.getElementById("prRegion").textContent = regions[state.region].name + (state.isLiveGps ? " (GPS)" : "");
+      document.getElementById("prCoords").textContent = state.userLat.toFixed(4) + "°K, " + state.userLon.toFixed(4) + "°D";
+      document.getElementById("prProfile").textContent = prof.label;
+      document.getElementById("prTerrain").textContent = tp.label + (state.includeTerrain ? " (Dahil)" : " (Hariç)");
+      document.getElementById("prScore").textContent = total;
+      document.getElementById("prBreakdown").textContent = "Temel: " + base + " + Topografya: " + bonus + (waqiBonus ? " + WAQI: " + waqiBonus : "") + " × Profil: " + prof.mult.toFixed(2);
+      document.getElementById("prTemp").textContent = state.temp + " °C"; document.getElementById("prPm25").textContent = state.pm25 + " µg/m³";
+      document.getElementById("prPm10").textContent = fmtPoll(state.pm10, "µg/m³"); document.getElementById("prSo2").textContent = fmtPoll(state.so2, "µg/m³");
+      document.getElementById("prNo2").textContent = fmtPoll(state.no2, "µg/m³"); document.getElementById("prO3").textContent = fmtPoll(state.o3, "µg/m³");
+      document.getElementById("prEuAqi").textContent = fmtPoll(state.euAqi, "");
+      document.getElementById("prWind").textContent = state.windSpeed + " km/sa · " + state.windDir + "° (" + getCompass(state.windDir) + ")";
+      document.getElementById("prHomeRange").textContent = String(state.homeStart).padStart(2, "0") + ":00 – " + String(state.homeEnd).padStart(2, "0") + ":00";
+      document.getElementById("prBestWindow").textContent = bestWindow; document.getElementById("prMins").textContent = currentRecommendedMins + " dakika";
+      const alignedSix = allItems.slice(0, 6).filter(s => s.isAligned);
+      document.getElementById("prRadarWind").textContent = state.windDir + "° (" + getCompass(state.windDir) + ") · " + state.windSpeed + " km/sa";
+      document.getElementById("prRadarAlignedCount").textContent = alignedSix.length + " / 6";
+      document.getElementById("prRadarAlignedList").textContent = alignedSix.length ? "Uyarı: " + alignedSix.map(s => s.shortName + " (" + s.distKm.toFixed(1) + " km)").join(", ") : "Yakın 6 kaynakta rüzgâr hattı uyarısı yok.";
+      document.getElementById("prSourcesBody").innerHTML = top10.map(s => '<tr><td>' + s.name + '</td><td>' + s.distKm.toFixed(1) + ' km</td><td>' + s.bearing + '° (' + getCompass(s.bearing) + ')</td><td>' + s.diff + '°</td><td>' + s.status.label + '</td></tr>').join("");
+      document.getElementById("prFuel").textContent = state.fuel === "gas" ? "Doğalgaz" : "Kömür";
+      document.getElementById("prCut").textContent = "%" + state.cutPercent;
+      document.getElementById("prMoney").textContent = document.getElementById("saveMoney").textContent;
+      document.getElementById("prCo2").textContent = document.getElementById("saveCo2").textContent;
+      applyPrintCategoryVisibility();
+    }
+
+    function populateSchedule() {
+      const s = document.getElementById("homeStart"), e = document.getElementById("homeEnd");
+      let o = ""; for (let h = 0; h < 24; h++) o += '<option value="' + h + '">' + String(h).padStart(2, "0") + ':00</option>';
+      s.innerHTML = o; e.innerHTML = o; s.value = state.homeStart; e.value = state.homeEnd;
+    }
+
+    async function fetchWaqiStation() {
+      const stEl = document.getElementById("waqiStationStatus");
+      if (!state.waqiToken) { state.waqiData = null; stEl.textContent = "Kapalı (Open-Meteo aktif)"; setWaqiBadge("Kapalı", "badge-info"); renderAll(); return; }
+      stEl.textContent = "İstasyon sorgulanıyor..."; setWaqiBadge("Sorgulanıyor...", "badge-warn");
+      try {
+        const url = "https://api.waqi.info/feed/geo:" + state.userLat.toFixed(4) + ";" + state.userLon.toFixed(4) + "/?token=" + encodeURIComponent(state.waqiToken);
+        const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+        const json = await res.json();
+        if (json.status === "ok" && json.data) {
+          const cityName = (json.data.city && json.data.city.name) ? json.data.city.name : "En yakın istasyon";
+          const obsTime = (json.data.time && json.data.time.s) ? json.data.time.s : "güncel";
+          const stPm25 = (json.data.iaqi && json.data.iaqi.pm25 && typeof json.data.iaqi.pm25.v === "number") ? Math.round(json.data.iaqi.pm25.v) : null;
+          const stAqi = Number(json.data.aqi);
+          state.waqiData = { city: cityName, aqi: Number.isFinite(stAqi) ? stAqi : null, pm25: stPm25, time: obsTime };
+          stEl.textContent = "Aktif: " + cityName + " · AQI: " + (state.waqiData.aqi ?? "--") + (stPm25 !== null ? " · PM2.5: " + stPm25 : "");
+          setWaqiBadge("✓ Onaylandı", "badge-ok");
+        } else {
+          state.waqiData = null;
+          stEl.textContent = "Hata: " + (json.data || json.status || "Token reddedildi");
+          setWaqiBadge("✕ Geçersiz Token", "badge-danger");
+        }
+      } catch (e) {
+        state.waqiData = null;
+        stEl.textContent = e.name === "TimeoutError" ? "Zaman aşımı" : "Ağ/CORS engeli (" + e.message + ")";
+        setWaqiBadge("✕ Bağlantı Yok", "badge-danger");
+      }
+      renderAll();
+    }
+
+    async function fetchLiveData() {
+      const btn = document.getElementById("btnFetchApi"), dot = document.getElementById("statusDot"), txt = document.getElementById("statusText");
+      btn.disabled = true; txt.textContent = "Open-Meteo (CAMS) canlı verileri çekiliyor...";
+      try {
+        const wUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + state.userLat.toFixed(4) + "&longitude=" + state.userLon.toFixed(4) + "&hourly=temperature_2m,wind_speed_10m,wind_direction_10m&timezone=Europe%2FIstanbul";
+        const aUrl = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + state.userLat.toFixed(4) + "&longitude=" + state.userLon.toFixed(4) + "&hourly=pm2_5,pm10,sulphur_dioxide,nitrogen_dioxide,ozone,european_aqi&timezone=Europe%2FIstanbul";
+        const [wRes, aRes] = await Promise.all([fetch(wUrl), fetch(aUrl)]);
+        if (!wRes.ok || !aRes.ok) throw new Error("API hatası");
+        const w = await wRes.json(), a = await aRes.json(), idx = Math.min(new Date().getHours(), w.hourly.time.length - 1);
+        state.temp = Math.round(w.hourly.temperature_2m[idx] ?? state.temp); state.windSpeed = Math.round(w.hourly.wind_speed_10m[idx] ?? state.windSpeed);
+        state.windDir = Math.round(w.hourly.wind_direction_10m[idx] ?? state.windDir); state.pm25 = Math.round(a.hourly.pm2_5[idx] ?? state.pm25);
+        state.pm10 = a.hourly.pm10 ? Math.round(a.hourly.pm10[idx]) : null; state.so2 = a.hourly.sulphur_dioxide ? Math.round(a.hourly.sulphur_dioxide[idx]) : null;
+        state.no2 = a.hourly.nitrogen_dioxide ? Math.round(a.hourly.nitrogen_dioxide[idx]) : null; state.o3 = a.hourly.ozone ? Math.round(a.hourly.ozone[idx]) : null;
+        state.euAqi = a.hourly.european_aqi ? Math.round(a.hourly.european_aqi[idx]) : null;
+        state.hourly24 = Array.from({ length: 24 }, (_, i) => ({ pm25: Math.round(a.hourly.pm2_5[i] ?? state.pm25), windSpeed: Math.round(w.hourly.wind_speed_10m[i] ?? state.windSpeed), temp: Math.round(w.hourly.temperature_2m[i] ?? state.temp) }));
+        document.getElementById("sliderTemp").value = state.temp; document.getElementById("sliderWindSpeed").value = state.windSpeed;
+        document.getElementById("sliderWindDir").value = state.windDir; document.getElementById("sliderPm25").value = state.pm25;
+        dot.className = "status-dot online"; txt.textContent = "Canlı Open-Meteo / CAMS kirletici verileri güncellendi (" + new Date().toLocaleTimeString("tr-TR") + ").";
+        if (state.waqiToken) fetchWaqiStation();
+      } catch (err) {
+        state.hourly24 = null; dot.className = "status-dot"; txt.textContent = "Open-Meteo bağlantısı kurulamadı; simülasyon verileriyle devam ediliyor.";
+      } finally {
+        btn.disabled = false; if (state.autoRefreshMinutes > 0) state.nextRefreshSec = state.autoRefreshMinutes * 60; renderAll();
+      }
+    }
+
+    function tickAutoRefresh() {
+      const el = document.getElementById("autoRefreshCountdown");
+      if (state.autoRefreshMinutes <= 0) { el.textContent = "Oto: Kapalı"; return; }
+      if (state.nextRefreshSec > 0) state.nextRefreshSec--; else { state.nextRefreshSec = state.autoRefreshMinutes * 60; if (!document.hidden) fetchLiveData(); }
+      el.textContent = "Sonraki: " + formatMinSec(state.nextRefreshSec);
+    }
+
+    function useLiveLocation() {
+      const btn = document.getElementById("btnGps"), dot = document.getElementById("statusDot"), txt = document.getElementById("statusText");
+      if (!navigator.geolocation) { dot.className = "status-dot error"; txt.textContent = "Tarayıcınız GPS konum özelliğini desteklemiyor."; return; }
+      btn.disabled = true; txt.textContent = "Canlı konum alınıyor...";
+      navigator.geolocation.getCurrentPosition(async pos => {
+        state.userLat = pos.coords.latitude; state.userLon = pos.coords.longitude; state.isLiveGps = true;
+        let best = "catalagzi", minD = Infinity;
+        Object.keys(regions).forEach(k => { const d = haversineKm(state.userLat, state.userLon, regions[k].lat, regions[k].lon); if (d < minD) { minD = d; best = k; } });
+        state.region = best; state.terrain = regions[best].defaultTerrain; document.getElementById("regionSelect").value = best;
+        await fetchLiveData(); btn.disabled = false;
+      }, () => { dot.className = "status-dot error"; txt.textContent = "Konum izni alınamadı; seçili bölge koordinatlarıyla devam ediliyor."; btn.disabled = false; }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+
+    document.getElementById("waqiTokenInput").value = state.waqiToken;
+    document.getElementById("btnToggleToken").addEventListener("click", () => document.getElementById("tokenBar").classList.toggle("open"));
+    document.getElementById("btnSaveToken").addEventListener("click", () => { state.waqiToken = document.getElementById("waqiTokenInput").value.trim(); localStorage.setItem("aerorisk_waqi_token", state.waqiToken); fetchWaqiStation(); });
+    document.getElementById("btnClearToken").addEventListener("click", () => {
+      state.waqiToken = ""; state.waqiData = null; document.getElementById("waqiTokenInput").value = ""; localStorage.removeItem("aerorisk_waqi_token");
+      document.getElementById("waqiStationStatus").textContent = "Kapalı (Open-Meteo aktif)"; setWaqiBadge("Kapalı", "badge-info"); renderAll();
+    });
+
+    const printModal = document.getElementById("printModal");
+    function openPrintModal() { renderAll(); document.querySelectorAll(".print-cat-cb").forEach(cb => cb.checked = !!state.printCategories[cb.dataset.cat]); applyPrintCategoryVisibility(); printModal.classList.add("open"); }
+    function closePrintModal() { printModal.classList.remove("open"); }
+    document.getElementById("btnPrint").addEventListener("click", openPrintModal);
+    document.getElementById("btnCancelPrint").addEventListener("click", closePrintModal);
+    printModal.addEventListener("click", e => { if (e.target === printModal) closePrintModal(); });
+    document.querySelectorAll(".print-cat-cb").forEach(cb => cb.addEventListener("change", () => { state.printCategories[cb.dataset.cat] = cb.checked; applyPrintCategoryVisibility(); }));
+    document.getElementById("btnSelectAllPrint").addEventListener("click", () => { Object.keys(state.printCategories).forEach(k => state.printCategories[k] = true); document.querySelectorAll(".print-cat-cb").forEach(cb => cb.checked = true); applyPrintCategoryVisibility(); });
+    document.getElementById("btnClearAllPrint").addEventListener("click", () => { Object.keys(state.printCategories).forEach(k => state.printCategories[k] = false); document.querySelectorAll(".print-cat-cb").forEach(cb => cb.checked = false); applyPrintCategoryVisibility(); });
+    document.getElementById("btnConfirmPrint").addEventListener("click", () => { applyPrintCategoryVisibility(); if (lastEvalItems.length) renderRadar(lastEvalItems); closePrintModal(); setTimeout(() => window.print(), 80); });
+
+    document.getElementById("autoRefreshSelect").addEventListener("change", e => { state.autoRefreshMinutes = Number(e.target.value); state.nextRefreshSec = state.autoRefreshMinutes * 60; tickAutoRefresh(); });
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "view-" + btn.dataset.tab));
+    }));
+    document.getElementById("regionSelect").addEventListener("change", e => {
+      state.region = e.target.value; state.userLat = regions[state.region].lat; state.userLon = regions[state.region].lon;
+      state.isLiveGps = false; state.terrain = regions[state.region].defaultTerrain; state.hourly24 = null;
+      if (state.waqiToken) fetchWaqiStation(); renderAll();
+    });
+    document.getElementById("btnGps").addEventListener("click", useLiveLocation);
+    document.getElementById("btnFetchApi").addEventListener("click", fetchLiveData);
+    document.getElementById("toggleOn").addEventListener("click", () => { state.includeTerrain = true; renderAll(); });
+    document.getElementById("toggleOff").addEventListener("click", () => { state.includeTerrain = false; renderAll(); });
+    document.querySelectorAll(".profile-btn").forEach(b => b.addEventListener("click", () => { state.profile = b.dataset.profile; renderAll(); }));
+    document.querySelectorAll(".terrain-btn").forEach(b => b.addEventListener("click", () => { state.terrain = b.dataset.terrain; renderAll(); }));
+    document.getElementById("homeStart").addEventListener("change", e => { state.homeStart = Number(e.target.value); renderAll(); });
+    document.getElementById("homeEnd").addEventListener("change", e => { state.homeEnd = Number(e.target.value); renderAll(); });
+    document.getElementById("soundToggle").addEventListener("change", e => { state.soundEnabled = e.target.checked; });
+    document.getElementById("btnTestSound").addEventListener("click", () => { try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {} playChimeOnce(0); });
+
+    document.getElementById("btnTimerStart").addEventListener("click", () => {
+      if (timerRunning) return;
+      try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
+      document.getElementById("timerFinishedBanner").classList.remove("show"); document.getElementById("timerPanel").classList.remove("alert-active");
+      timerRunning = true;
+      timerInterval = setInterval(() => { if (timerSecondsLeft > 0) { timerSecondsLeft--; document.getElementById("timerDisplay").textContent = formatTimer(timerSecondsLeft); } else { clearInterval(timerInterval); timerRunning = false; triggerTimerCompletionAlerts(); } }, 1000);
+    });
+    document.getElementById("btnTimerPause").addEventListener("click", () => { clearInterval(timerInterval); timerRunning = false; });
+    document.getElementById("btnTimerReset").addEventListener("click", () => { clearInterval(timerInterval); timerRunning = false; timerSecondsLeft = currentRecommendedMins * 60; document.getElementById("timerDisplay").textContent = formatTimer(timerSecondsLeft); document.getElementById("timerFinishedBanner").classList.remove("show"); document.getElementById("timerPanel").classList.remove("alert-active"); });
+    document.getElementById("btnDismissAlert").addEventListener("click", () => { document.getElementById("timerFinishedBanner").classList.remove("show"); document.getElementById("timerPanel").classList.remove("alert-active"); });
+
+    ["WindDir", "WindSpeed", "Pm25", "Temp"].forEach(k => document.getElementById("slider" + k).addEventListener("input", e => { state[k.charAt(0).toLowerCase() + k.slice(1)] = Number(e.target.value); state.hourly24 = null; renderAll(); }));
+    document.getElementById("fuelGas").addEventListener("click", () => { state.fuel = "gas"; updateSavings(); renderAll(); });
+    document.getElementById("fuelCoal").addEventListener("click", () => { state.fuel = "coal"; updateSavings(); renderAll(); });
+    document.getElementById("sliderCut").addEventListener("input", e => { state.cutPercent = Number(e.target.value); updateSavings(); renderAll(); });
+
+    populateSchedule(); updateSavings(); updateClock();
+    setInterval(updateClock, 1000); setInterval(tickAutoRefresh, 1000);
+    renderAll(); tickAutoRefresh();
+    if (state.waqiToken) fetchWaqiStation();
+  </script>
+</body>
+</html>
